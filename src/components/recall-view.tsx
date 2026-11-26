@@ -2,12 +2,20 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
+  CalendarDays,
+  ChevronRight,
+  Contact,
+  FolderOpen,
+  MapPin,
   Mic,
   Plus,
   Square,
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
+  StickyNote,
+  Tag,
   Upload,
   ScanLine,
   FileText,
@@ -18,28 +26,59 @@ import type { OcrLine } from "@/lib/card-text";
 import { Avatar, Button, Modal, Notice } from "./ui";
 import { micProblem, speechApi, type Recognizer } from "./voice-memory";
 // "Note (2026-11-11): Offered to review our deck" → the words, plus where they came from
-function describe(line: string) {
+// Why a person matched, in plain words, and what kind of thing it is (for its icon).
+type EvidenceKind = "note" | "where" | "when" | "tags" | "albums" | "card";
+function describe(line: string): {
+  quote: string;
+  from: string;
+  kind: EvidenceKind;
+} {
   const note = line.match(/^Note \((\d{4}-\d{2}-\d{2})\): ([\s\S]*)$/);
   if (note)
-    return { quote: note[2], from: `Your note · ${shortDate(note[1])}` };
+    return {
+      quote: note[2],
+      from: `Your note · ${shortDate(note[1])}`,
+      kind: "note",
+    };
   const field = line.match(
     /^(Name|Role|Company|University|Email|Phone|About|Tags|Albums|Met at|Place|Met on): ([\s\S]*)$/,
   );
-  if (!field) return { quote: line, from: "What you saved" };
+  if (!field) return { quote: line, from: "What you saved", kind: "card" };
   const [, label, value] = field;
   if (label === "Met on")
-    return { quote: shortDate(value), from: "When you met" };
+    return { quote: shortDate(value), from: "When you met", kind: "when" };
   const names: Record<string, string> = {
     Tags: "Your tags",
     Albums: "Your albums",
     "Met at": "Where you met",
     About: "Their card",
   };
+  const kinds: Record<string, EvidenceKind> = {
+    Tags: "tags",
+    Albums: "albums",
+    "Met at": "where",
+    Place: "where",
+  };
   return {
     quote: value,
     from: names[label] || `Their card · ${label.toLowerCase()}`,
+    kind: kinds[label] || "card",
   };
 }
+// the icon beside what matched, and the smaller one beside where it comes from
+const evidenceIcons: Record<
+  EvidenceKind,
+  [typeof Search, typeof Search | null]
+> = {
+  note: [StickyNote, CalendarDays],
+  where: [CalendarDays, MapPin],
+  when: [CalendarDays, null],
+  tags: [Tag, null],
+  albums: [FolderOpen, null],
+  card: [Contact, null],
+};
+// each result has its own colour down its edge and behind its initials
+const resultTints = ["ocean", "violet", "coral"] as const;
 // Example questions come from what this person has saved, so tapping one always finds someone.
 const commonest = (values: string[]) => {
   const count = new Map<string, number>();
@@ -342,15 +381,16 @@ export function RecallView({
               </span>
             </div>
             {asked ? (
-              <p className="asked">
-                <span>
-                  You searched for{" "}
+              <div className="asked">
+                <Search size={20} aria-hidden="true" />
+                <p>
+                  <small>You searched for</small>{" "}
                   <q>{asked.length > 80 ? `${asked.slice(0, 80)}…` : asked}</q>
-                </span>
+                </p>
                 {/* a long description shouldn't have to be typed again to fix one word */}
                 <button
                   type="button"
-                  className="text-button"
+                  className="asked-edit"
                   onClick={() => {
                     setQuery(asked);
                     inputRef.current?.focus();
@@ -358,7 +398,7 @@ export function RecallView({
                 >
                   Edit
                 </button>
-              </p>
+              </div>
             ) : null}
             {!hits.length ? (
               <div className="empty-state small">
@@ -373,39 +413,75 @@ export function RecallView({
                 </p>
               </div>
             ) : (
-              hits.map((hit) => (
-                <button
-                  className="recall-result"
-                  key={hit.connection.id}
-                  onClick={() => onOpen(hit.connection)}
-                >
-                  <Avatar
-                    name={hit.connection.profile.name || "Contact"}
-                    photo={hit.connection.profile.photo}
-                  />
-                  <div>
-                    <h3>{hit.connection.profile.name}</h3>
-                    <p className="muted">
-                      {[
-                        hit.connection.profile.title,
-                        hit.connection.profile.company,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    {hit.evidence.map((text, i) => {
-                      const { quote, from } = describe(text);
-                      return (
-                        <blockquote key={i}>
-                          <span>&ldquo;{quote}&rdquo;</span>
-                          <small className="evidence-label">{from}</small>
-                        </blockquote>
-                      );
-                    })}
-                  </div>
-                  <ArrowRight size={18} />
-                </button>
-              ))
+              hits.map((hit, place) => {
+                const tint = resultTints[place % resultTints.length];
+                return (
+                  <button
+                    className={`recall-result ${tint}`}
+                    key={hit.connection.id}
+                    onClick={() => onOpen(hit.connection)}
+                  >
+                    <Avatar
+                      name={hit.connection.profile.name || "Contact"}
+                      photo={hit.connection.profile.photo}
+                      color={tint}
+                    />
+                    <div>
+                      <h3>
+                        <span>{hit.connection.profile.name}</span>
+                        {hit.connection.favorite ? (
+                          <Star
+                            size={15}
+                            className="favorite filled"
+                            aria-label="A favorite"
+                          />
+                        ) : null}
+                      </h3>
+                      <p className="muted">
+                        {[
+                          hit.connection.profile.title,
+                          hit.connection.profile.company,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      {hit.evidence.map((text, i) => {
+                        const { quote, from, kind } = describe(text);
+                        const [What, Where] = evidenceIcons[kind];
+                        return (
+                          <blockquote key={i} className={kind}>
+                            <span className="evidence-text">
+                              <span className="evidence-quote">
+                                <What size={16} aria-hidden="true" />
+                                {/* your own words keep their quote marks; a fact doesn't need them */}
+                                <span>
+                                  {kind === "note" ? (
+                                    <>&ldquo;{quote}&rdquo;</>
+                                  ) : (
+                                    quote
+                                  )}
+                                </span>
+                              </span>
+                              <small
+                                className={`evidence-label ${Where ? "" : "plain"}`}
+                              >
+                                {Where ? (
+                                  <Where size={16} aria-hidden="true" />
+                                ) : null}
+                                {from}
+                              </small>
+                            </span>
+                            {i === 0 ? (
+                              <ChevronRight size={18} aria-hidden="true" />
+                            ) : null}
+                          </blockquote>
+                        );
+                      })}
+                    </div>
+                    {hit.evidence.length ? null : <ArrowRight size={18} />}
+                  </button>
+                );
+              })
             )}
           </section>
         ) : (

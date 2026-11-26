@@ -357,6 +357,36 @@ test("search says when there is no one to search; sample people make it work and
     page.getByRole("heading", { name: "Best matches", exact: true }),
   ).toBeInViewport();
   await expect(page.locator(".recall-result")).toHaveCount(3);
+  // each person is a card with its own colour down the edge and behind their initials, and
+  // what matched sits in a tinted box: the event, and that it is where you met
+  const edges = await page
+    .locator(".recall-result")
+    .evaluateAll((cards) =>
+      cards.map((c) => getComputedStyle(c).borderLeftColor),
+    );
+  expect(new Set(edges).size).toBe(3);
+  const tiles = await page
+    .locator(".recall-result .avatar")
+    .evaluateAll((a) => a.map((el) => getComputedStyle(el).backgroundColor));
+  expect(new Set(tiles).size).toBe(3);
+  const matched = page.locator(".recall-result").first().locator("blockquote");
+  await expect(matched.locator(".evidence-quote")).toHaveText(
+    "Web Summit Qatar",
+  );
+  await expect(matched.locator(".evidence-label")).toHaveText("Where you met");
+  await expect(matched.locator("svg")).toHaveCount(3);
+  // what was asked has its own box, with Edit as a real button beside it
+  const askedBox = page.locator(".asked");
+  await expect(askedBox.locator("q")).toHaveText(
+    "Who did I meet at Web Summit Qatar?",
+  );
+  const edit = askedBox.getByRole("button", { name: "Edit", exact: true });
+  const [boxAt, editAt] = [
+    (await askedBox.boundingBox())!,
+    (await edit.boundingBox())!,
+  ];
+  expect(editAt.x + editAt.width).toBeLessThanOrEqual(boxAt.x + boxAt.width);
+  expect(editAt.height).toBeGreaterThanOrEqual(36);
   // a note in your own words finds the person; the start of a name does too
   const box = page.getByLabel("Search your memory", { exact: true });
   const go = page.getByRole("button", {
@@ -367,6 +397,13 @@ test("search says when there is no one to search; sample people make it work and
   await go.click();
   await expect(page.locator(".recall-result")).toHaveCount(1);
   await expect(page.locator(".recall-result h3")).toHaveText("Sara Nasser");
+  // your own words keep their quote marks, and say when you wrote them
+  await expect(
+    page.locator(".recall-result blockquote.note .evidence-quote").first(),
+  ).toHaveText(/^“.*CV.*”$/);
+  await expect(
+    page.locator(".recall-result blockquote.note .evidence-label").first(),
+  ).toHaveText(/^Your note · /);
   // the box empties itself, ready for the next search; what was asked shows with the results
   await expect(box).toHaveValue("");
   await expect(page.locator(".asked q")).toHaveText(

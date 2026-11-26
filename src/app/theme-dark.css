@@ -1229,3 +1229,50 @@
 :where(:root[data-theme="dark"]) .profile-editor-heading p.photo-note.error {
   color: #d29295;
 }
+:where(:root[data-theme="dark"]) .asked {
+  border: 1px solid #41524d;
+  background: #293734;
+  box-shadow: 0 6px 18px #487c9d21;
+}
+:where(:root[data-theme="dark"]) .asked > svg {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .asked small {
+  color: var(--muted);
+}
+:where(:root[data-theme="dark"]) .asked-edit {
+  border: 1px solid var(--teal);
+  background: #1b2027;
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .recall-result {
+  border-left: 4px solid #74c5bd;
+  box-shadow: 0 6px 18px #487c9d19;
+}
+:where(:root[data-theme="dark"]) .recall-result.violet {
+  border-left-color: #4b4163;
+}
+:where(:root[data-theme="dark"]) .recall-result.coral {
+  border-left-color: #6d4c3b;
+}
+:where(:root[data-theme="dark"]) .recall-result blockquote {
+  border: 0;
+  background: #2a3a35;
+  color: var(--ink);
+}
+:where(:root[data-theme="dark"]) .recall-result blockquote > svg {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"])
+  .recall-result
+  blockquote
+  span.evidence-quote
+  > svg {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .recall-result .evidence-label {
+  color: var(--muted);
+}
+:where(:root[data-theme="dark"]) .recall-result .evidence-label > svg {
+  color: var(--teal);
+}

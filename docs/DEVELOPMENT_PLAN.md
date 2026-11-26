@@ -124,3 +124,13 @@ A last pass before telling the team, this time with the cases a script with made
 - **Tried with real files:** a 48-megapixel camera photo, a phone photo stored sideways with its "turn me" flag (comes out upright), a see-through logo (white background, not black), a very wide panorama, a 24-pixel picture and a WebP are all saved as real pictures; a plain black or white picture, a broken file and a text file are refused and the photo that was there stays.
 - **Small things:** Light and Dark are full-size taps on a phone (44 px); a search hint that doesn't fit a narrow phone ends in "…" instead of being cut mid-letter.
 - **Checked and left as they are:** nothing scrolls sideways or is cut off at 320 px and 360 px wide, in light and dark; an Arabic name and very long details stay inside the card and the shared page. With three cards and all five details on a short screen (an iPhone SE in Safari), Share card needs a small scroll.
+
+## Search results, the way the team drew them (Nov 26)
+
+From the team chat late on Nov 26: a drawing of the results after a search, with the note that only the layout should change, not the information.
+
+- **What you asked is in its own box**, with a magnifier and an **Edit** button on the right (it was a line of text with a link under it).
+- **Each person is a card with its own colour** down its edge and behind their initials (green, purple, orange, in turn).
+- **What matched is in a tinted box with icons.** Where you met shows the event with a calendar and "Where you met" with a pin; a note keeps its quote marks and says when you wrote it; tags, albums and card details have their own icon. The arrow that opens the person is in that box.
+- **Left out:** the bookmark on each card. A person you starred shows a star beside their name; starring is still done on the person's page.
+
