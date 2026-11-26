@@ -201,10 +201,27 @@ export async function savedFromShare(
   );
   return saved?.id ?? null;
 }
+// A saved person's photo follows their card. Someone who saved a card before its owner added
+// a photo (or changed it) would otherwise never see it: nothing tells them to tap "Update
+// shared details". Only the photo follows, only while the card still shares one and its link
+// is on, and a photo is never taken away from a copy that has one.
+async function followCardPhotos(userId: string, db: Database) {
+  await db.query(
+    `UPDATE connections k
+     SET profile = jsonb_set(k.profile, '{photo}', to_jsonb(u.profile->>'photo'))
+     FROM shares s JOIN cards c ON c.id=s.card_id JOIN users u ON u.id=c.owner_id
+     WHERE k.owner_id=$1 AND k.source_share_id=s.id AND s.revoked_at IS NULL
+       AND 'photo'=ANY(c.fields) AND coalesce(u.profile->>'photo','')<>''
+       AND coalesce(k.profile->>'photo','')<>u.profile->>'photo'`,
+    [userId],
+  );
+}
 export async function listConnections(
   userId: string,
-  db?: Database,
+  providedDb?: Database,
 ): Promise<Connection[]> {
+  const db = providedDb ?? (await database());
+  await followCardPhotos(userId, db);
   return asUser(
     userId,
     (tx) =>

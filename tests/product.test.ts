@@ -1389,3 +1389,101 @@ test("recording a chat needs a yes from the other person, on their own Wasl, and
     400,
   );
 });
+test("a photo added after someone saved your card reaches their copy, and only while the card shares it", async () => {
+  process.env.WASL_DATA_DIR = await mkdtemp(path.join(tmpdir(), "wasl-photo-"));
+  const origin = "http://localhost:3000";
+  const join = async (name: string) => {
+    let cookie = "";
+    const call = async (route: string, method = "GET", body?: unknown) => {
+      const response = await handleApi(
+        new Request(`${origin}/api/${route}`, {
+          method,
+          headers: { origin, "content-type": "application/json", cookie },
+          body: body ? JSON.stringify(body) : undefined,
+        }),
+      );
+      const set = response.headers.get("set-cookie");
+      if (set) cookie = set.split(";")[0];
+      return { status: response.status, data: await response.json() };
+    };
+    const r = await call("auth/register", "POST", {
+      name,
+      email: `${Math.random().toString(36).slice(2)}@example.test`,
+      password: "test-password-123",
+    });
+    assert.equal(r.status, 201);
+    return call;
+  };
+  const ghada = await join("Ghada Naimi");
+  const friend = await join("Friend Saver");
+  const OTHER =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+  const profile = { ...blankProfile, name: "Ghada Naimi" };
+  const savedPhoto = async () =>
+    (await friend("connections")).data.connections.find(
+      (c: Connection) => c.profile.name === "Ghada Naimi",
+    ).profile.photo;
+
+  // the friend saves the card while its owner has no photo yet
+  const card = (await ghada("cards")).data.cards[0];
+  assert.ok(card.fields.includes("photo"));
+  const token = (await ghada(`cards/${card.id}/share`, "POST", {})).data.token;
+  assert.equal(
+    (
+      await friend("connections/import", "POST", {
+        token,
+        met_on: "2026-11-22",
+      })
+    ).status,
+    201,
+  );
+  assert.equal(await savedPhoto(), undefined);
+
+  // the owner adds a photo afterwards: the friend's copy has it the next time their network loads
+  assert.equal(
+    (await ghada("profile", "PUT", { ...profile, photo: PHOTO })).status,
+    200,
+  );
+  assert.equal(await savedPhoto(), PHOTO);
+
+  // the card stops sharing the photo: a new photo doesn't reach the copy, and the old one stays
+  const without = card.fields.filter((f: string) => f !== "photo");
+  await ghada(`cards/${card.id}`, "PUT", {
+    label: card.label,
+    kind: card.kind,
+    color: card.color,
+    fields: without,
+  });
+  await ghada("profile", "PUT", { ...profile, photo: OTHER });
+  assert.equal(await savedPhoto(), PHOTO);
+  // shared again: the copy follows
+  await ghada(`cards/${card.id}`, "PUT", {
+    label: card.label,
+    kind: card.kind,
+    color: card.color,
+    fields: card.fields,
+  });
+  assert.equal(await savedPhoto(), OTHER);
+
+  // the link is switched off: the copy keeps what it has, whatever the owner changes
+  await ghada(`cards/${card.id}/share`, "DELETE");
+  await ghada("profile", "PUT", { ...profile, photo: PHOTO });
+  assert.equal(await savedPhoto(), OTHER);
+  // and removing the photo never takes it away from a copy
+  await ghada("profile", "PUT", { ...profile, photo: "" });
+  assert.equal(await savedPhoto(), OTHER);
+
+  // someone typed in by hand has no card to follow
+  await friend("connections", "POST", {
+    profile: { ...blankProfile, name: "Paper Person" },
+    tags: [],
+    event: "",
+    place: "",
+    met_on: "2026-11-22",
+    favorite: false,
+  });
+  const typed = (await friend("connections")).data.connections.find(
+    (c: Connection) => c.profile.name === "Paper Person",
+  );
+  assert.equal(typed.profile.photo, undefined);
+});

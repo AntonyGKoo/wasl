@@ -305,13 +305,35 @@ test("light by default, with dark or the phone's setting as choices", async ({
     .filter({ hasText: "Settings" })
     .first()
     .click();
-  await page.getByRole("radio", { name: "Match my phone" }).click();
+  // Light and Dark sit side by side; "Match my phone" is its own switch
+  const follow = page.getByRole("switch", { name: "Match my phone" });
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await expect(follow).not.toBeChecked();
+  await follow.check();
   await expect(theme).toHaveAttribute("data-theme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(theme).toHaveAttribute("data-theme", "light");
+  // while following the phone, the pair shows the look the phone is giving
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  // picking one by hand stops following the phone
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(theme).toHaveAttribute("data-theme", "light");
+  await expect(follow).not.toBeChecked();
+  await page.reload();
+  await expect(theme).toHaveAttribute("data-theme", "light");
+  // switching "Match my phone" off keeps the look that was showing
+  await page
+    .locator("nav button:visible, aside button:visible")
+    .filter({ hasText: "Settings" })
+    .first()
+    .click();
+  await page.getByRole("switch", { name: "Match my phone" }).check();
+  await expect(theme).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("switch", { name: "Match my phone" }).uncheck();
+  await expect(theme).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 test("search says when there is no one to search; sample people make it work and leave in one tap", async ({
   page,
@@ -901,9 +923,7 @@ test("a card spells out what it shares: on My cards, and for the person who scan
   ).toBeVisible();
   // Instagram isn't on a Professional card until it is switched on; then it shows as a handle
   await expect(shared.getByText("@layla.designs")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Choose what it shares", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Edit card", exact: true }).click();
   const editor = page.getByRole("dialog", {
     name: "Edit your Professional card",
   });
@@ -939,4 +959,170 @@ test("a card spells out what it shares: on My cards, and for the person who scan
   } finally {
     await other.close();
   }
+});
+test("a profile photo is saved as a real picture, a blank one is refused, and people who saved the card earlier get it", async ({
+  page,
+  browser,
+}) => {
+  await signup(page, "Layla Hassan");
+  await page.getByRole("button", { name: "Cards", exact: true }).click();
+  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  const linkField = page.getByLabel("Share link", { exact: true });
+  await expect(linkField).toHaveValue(/\/c\/[A-Za-z0-9_-]{43}$/);
+  const link = await linkField.inputValue();
+  await page.getByRole("button", { name: "Close dialog", exact: true }).click();
+  const other = await browser.newContext({ baseURL: "http://127.0.0.1:3100" });
+  try {
+    // Bob saves Layla's card while she has no photo yet: her initials show
+    const bob = await other.newPage();
+    await signup(bob, "Bob QA");
+    await bob.goto(link);
+    await expect(
+      bob.locator(".public-avatar img, .avatar.photo img"),
+    ).toHaveCount(0);
+    await bob.getByRole("button", { name: "Swap cards", exact: true }).click();
+    await expect(
+      bob.getByRole("heading", { name: "You swapped cards with Layla" }),
+    ).toBeVisible();
+
+    // Layla adds a photo. A very large one (the size a new phone's camera takes) comes out as
+    // a real picture, not a black square.
+    await page.getByRole("button", { name: "Profile", exact: true }).click();
+    const choose = async (make: string) =>
+      page.evaluate(async (kind) => {
+        const big = kind === "big";
+        const canvas = document.createElement("canvas");
+        canvas.width = big ? 6000 : 400;
+        canvas.height = big ? 4500 : 400;
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (big) {
+          // something to see: coloured blocks and a face-like circle in the middle
+          ctx.fillStyle = "#2a9d8f";
+          ctx.fillRect(0, 0, 3000, 4500);
+          ctx.fillStyle = "#e9c46a";
+          ctx.beginPath();
+          ctx.arc(3000, 2250, 1200, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const blob = await new Promise<Blob>((done) =>
+          canvas.toBlob((b) => done(b!), big ? "image/jpeg" : "image/png", 0.9),
+        );
+        const files = new DataTransfer();
+        files.items.add(
+          new File([blob], big ? "camera.jpg" : "black.png", {
+            type: blob.type,
+          }),
+        );
+        const input = document.querySelector<HTMLInputElement>(
+          '.photo-actions input[type="file"]',
+        )!;
+        input.files = files.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }, make);
+    const savedPhoto = async () =>
+      (await (await page.request.get("/api/session")).json()).user.profile
+        .photo as string;
+    await choose("big");
+    await expect(page.getByText("Photo saved.")).toBeVisible();
+    const photo = await savedPhoto();
+    // a real picture of this size is several KB; a plain black square is under 2
+    expect(photo.length).toBeGreaterThan(3000);
+    // what was saved really has the colours of the photo in it, not one flat colour
+    const colours = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = c.height = 32;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, 32, 32);
+      const d = ctx.getImageData(0, 0, 32, 32).data;
+      let min = 255;
+      let max = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const light = (d[i] + d[i + 1] + d[i + 2]) / 3;
+        min = Math.min(min, light);
+        max = Math.max(max, light);
+      }
+      return max - min;
+    }, photo);
+    expect(colours).toBeGreaterThan(40);
+    // a picture that comes out as one plain colour is refused, and the photo stays
+    await choose("black");
+    await expect(
+      page.getByText(
+        "Wasl couldn't read that photo. Try another one, or a screenshot of it.",
+      ),
+    ).toBeVisible();
+    expect(await savedPhoto()).toBe(photo);
+
+    // Bob never tapped anything: Layla's photo is on his copy the next time his network loads,
+    // and on her card for anyone who opens it
+    await bob.goto("/");
+    await expect(
+      bob
+        .locator(".contact-card")
+        .filter({ hasText: "Layla Hassan" })
+        .locator("img"),
+    ).toHaveAttribute("src", photo);
+    const visitor = await (
+      await browser.newContext({ baseURL: "http://127.0.0.1:3100" })
+    ).newPage();
+    await visitor.goto(link);
+    await expect(visitor.locator(".avatar.photo img").first()).toHaveAttribute(
+      "src",
+      photo,
+    );
+    await visitor.context().close();
+  } finally {
+    await other.close();
+  }
+});
+test("Search has its AI choice as a panel with a switch, and the tab you are on stands out", async ({
+  page,
+}, info) => {
+  await signup(page, "Look QA");
+  // each way to add someone has its own colour
+  const add = page.getByRole("region", { name: "Add a connection" });
+  const tints = await add
+    .getByRole("button")
+    .evaluateAll((tiles) =>
+      tiles.map((t) => getComputedStyle(t).backgroundColor),
+    );
+  expect(new Set(tints).size).toBe(3);
+  if (info.project.name === "mobile") {
+    // the tab you are on is bold; the others are not
+    const weight = (name: string) =>
+      page
+        .locator(".mobile-nav button")
+        .filter({ hasText: name })
+        .locator("span")
+        .evaluate((el) => getComputedStyle(el).fontWeight);
+    expect(await weight("Network")).toBe("700");
+    expect(await weight("Cards")).not.toBe("700");
+  }
+  await page.request.post("/api/sample-people", {
+    headers: { origin: "http://127.0.0.1:3100" },
+  });
+  // the people were added behind the page's back, so load it again before searching
+  await page.reload();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  // no AI key on this test server: the panel explains the search and has no switch
+  await expect(page.getByText("Search what you saved")).toBeVisible();
+  await expect(
+    page.getByText("Nothing leaves your account.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Use AI to understand my memory" }),
+  ).toHaveCount(0);
+  // the examples still search in one tap
+  await page
+    .locator('[aria-label="Examples from your network"] button')
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Best matches|No one matched/ }),
+  ).toBeVisible();
 });

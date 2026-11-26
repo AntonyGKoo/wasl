@@ -1389,7 +1389,7 @@ form > label:last-of-type {
   border-radius: 14px;
   padding: 20px 23px;
   color: white;
-  background: #167a82;
+  background-color: #167a82;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -1397,15 +1397,15 @@ form > label:last-of-type {
 }
 .digital-card.violet,
 .public-card-cover.violet {
-  background: #7765a9;
+  background-color: #7765a9;
 }
 .digital-card.coral,
 .public-card-cover.coral {
-  background: #bb7b63;
+  background-color: #bb7b63;
 }
 .digital-card.ink,
 .public-card-cover.ink {
-  background: #293c53;
+  background-color: #293c53;
 }
 .digital-card:after {
   content: "";
@@ -1810,7 +1810,7 @@ form > label:last-of-type {
 }
 .public-card-cover {
   height: 110px;
-  background: #167a82;
+  background-color: #167a82;
   color: #fff;
   display: flex;
   justify-content: space-between;
@@ -3392,7 +3392,7 @@ label.button {
 
 .theme-setting {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-top: 12px;
   padding: 4px;
@@ -3419,11 +3419,6 @@ label.button {
   background: var(--surface);
   color: var(--teal);
   box-shadow: 0 1px 4px #1c303d1f;
-}
-@media (max-width: 420px) {
-  .theme-setting {
-    grid-template-columns: 1fr;
-  }
 }
 /* ---------- A calmer layout (design pass, Nov 11) ---------- */
 .app-topbar strong {
@@ -4326,8 +4321,8 @@ details.ai-reason[open] > summary {
   gap: 12px;
   padding: 14px 20px 0;
   border: 0;
-  border-radius: 14px;
-  background: #167a82;
+  border-radius: 18px;
+  background-color: #167a82;
   color: white;
   font: inherit;
   text-align: left;
@@ -4336,13 +4331,13 @@ details.ai-reason[open] > summary {
   transition: transform 160ms;
 }
 .stack-peek.violet {
-  background: #7765a9;
+  background-color: #7765a9;
 }
 .stack-peek.coral {
-  background: #bb7b63;
+  background-color: #bb7b63;
 }
 .stack-peek.ink {
-  background: #293c53;
+  background-color: #293c53;
 }
 .stack-peek:hover,
 .stack-peek:focus-visible {
@@ -4407,11 +4402,14 @@ details.ai-reason[open] > summary {
     padding-top: 12px;
   }
   .card-stack .digital-card {
-    min-height: 196px;
+    min-height: 204px;
   }
   .digital-card-lines {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.4;
+  }
+  .cards-intro .intro-more {
+    display: none;
   }
   /* the photo sits beside the name on a phone: the card stays short enough for Share to
      show on the first screen, even with three cards and every detail switched on */
@@ -4425,14 +4423,17 @@ details.ai-reason[open] > summary {
   }
   .digital-card-who > .avatar {
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
+    font-size: 15px;
+    border-radius: 12px;
   }
   .digital-card-who > div {
     min-width: 0;
   }
   .digital-card-who h2 {
     margin: 0 0 1px;
+    font-size: 21px;
   }
   .digital-card-bottom {
     padding-top: 10px;
@@ -4610,4 +4611,236 @@ details.ai-reason[open] > summary {
     background: transparent;
     box-shadow: 0 0 0 6px transparent;
   }
+}
+
+/* ---------- Cards that feel like cards: a soft sheen, rounder corners, details with icons ---------- */
+:root {
+  /* light from the top-left corner and a little shade at the bottom-right, over the card's own colour */
+  --card-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.26) 0%,
+    rgb(255 255 255 / 0.05) 40%,
+    rgb(0 0 0 / 0.17) 100%
+  );
+  --card-shadow:
+    0 -6px 18px rgb(0 0 0 / 0.16), 0 20px 32px -18px rgb(0 0 0 / 0.45);
+}
+.digital-card,
+.stack-peek,
+.public-card-cover {
+  background-image: var(--card-sheen);
+}
+.digital-card,
+.stack-front {
+  border-radius: 18px;
+}
+.stack-front {
+  box-shadow: var(--card-shadow);
+}
+.digital-card-lines {
+  gap: 3px;
+}
+.digital-card-lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: visible;
+}
+.digital-card-lines li > svg {
+  flex: none;
+  opacity: 0.9;
+}
+.digital-card-lines li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Colour that shows what things are (Nov 26) ----------
+   The page has soft waves in two corners, the tab you are on is bold, each way to add someone
+   has its own tint, and the AI choice on Search is a panel of its own. */
+:root {
+  --waves-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420'%3E%3Cpath fill='%230b8a8f' fill-opacity='.07' d='M0 0h470C420 120 300 150 190 190 90 226 30 300 0 420z'/%3E%3Cpath fill='%230b8a8f' fill-opacity='.07' d='M0 0h300C270 80 200 110 120 140 60 162 20 210 0 280z'/%3E%3Cpath fill='none' stroke='%230b8a8f' stroke-opacity='.18' stroke-width='1.2' d='M520 0C470 130 340 170 220 215 110 256 40 330 0 400'/%3E%3C/svg%3E");
+  --waves-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420'%3E%3Cg transform='rotate(180 300 210)'%3E%3Cpath fill='%230b8a8f' fill-opacity='.06' d='M0 0h470C420 120 300 150 190 190 90 226 30 300 0 420z'/%3E%3Cpath fill='%230b8a8f' fill-opacity='.06' d='M0 0h300C270 80 200 110 120 140 60 162 20 210 0 280z'/%3E%3Cpath fill='none' stroke='%230b8a8f' stroke-opacity='.16' stroke-width='1.2' d='M520 0C470 130 340 170 220 215 110 256 40 330 0 400'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --waves-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420'%3E%3Cpath fill='%234db8b2' fill-opacity='.06' d='M0 0h470C420 120 300 150 190 190 90 226 30 300 0 420z'/%3E%3Cpath fill='%234db8b2' fill-opacity='.06' d='M0 0h300C270 80 200 110 120 140 60 162 20 210 0 280z'/%3E%3Cpath fill='none' stroke='%234db8b2' stroke-opacity='.16' stroke-width='1.2' d='M520 0C470 130 340 170 220 215 110 256 40 330 0 400'/%3E%3C/svg%3E");
+  --waves-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420'%3E%3Cg transform='rotate(180 300 210)'%3E%3Cpath fill='%234db8b2' fill-opacity='.05' d='M0 0h470C420 120 300 150 190 190 90 226 30 300 0 420z'/%3E%3Cpath fill='%234db8b2' fill-opacity='.05' d='M0 0h300C270 80 200 110 120 140 60 162 20 210 0 280z'/%3E%3Cpath fill='none' stroke='%234db8b2' stroke-opacity='.14' stroke-width='1.2' d='M520 0C470 130 340 170 220 215 110 256 40 330 0 400'/%3E%3C/g%3E%3C/svg%3E");
+}
+.app-main {
+  min-height: 100dvh;
+  background-image: var(--waves-top), var(--waves-bottom);
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    right bottom;
+  /* corners only: the page itself stays clear */
+  background-size: min(72%, 460px) auto;
+}
+/* the tab you are on */
+.mobile-nav .active span {
+  font-weight: 700;
+}
+.mobile-nav .active svg {
+  stroke-width: 2.6;
+}
+/* the three ways to add someone */
+.add-option.mint {
+  background: #e1f3ee;
+  border-color: #c3e4da;
+}
+.add-option.lilac {
+  background: #ece8f8;
+  border-color: #d8d0ef;
+}
+.add-option.lilac > svg {
+  color: #6650b4;
+}
+.add-option.peach {
+  background: #fbe9dc;
+  border-color: #f1d4be;
+}
+.add-option.peach > svg {
+  color: #a8531c;
+}
+/* sample people: a note you can't miss, with its own icon */
+.sample-note {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.sample-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  color: var(--teal);
+}
+.sample-note > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.sample-note .text-button {
+  flex: none;
+  color: var(--teal);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .sample-note {
+    flex-wrap: wrap;
+  }
+  .sample-note > span:nth-child(2) {
+    flex: 1 1 0;
+  }
+  .sample-note .text-button {
+    flex: 1 1 100%;
+    text-align: left;
+    padding-left: 52px;
+    min-height: 32px;
+  }
+}
+/* Search: the AI choice as a panel, examples with a magnifier */
+.ai-panel {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #eef2f4;
+  cursor: default;
+}
+.ai-panel.on {
+  background: var(--teal-light);
+}
+.ai-panel > .ai-panel-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: white;
+  color: var(--teal);
+}
+.ai-panel > .ai-panel-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ai-panel-text strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.suggestions button {
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: white;
+}
+.suggestions button svg {
+  flex: none;
+  color: var(--teal);
+}
+/* a switch made from a checkbox (the AI choice, Match my phone) */
+input.switch {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  min-height: 32px;
+  padding: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+input.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.2s;
+}
+input.switch:checked {
+  background: var(--teal-solid);
+}
+input.switch:checked::after {
+  transform: translateX(20px);
+}
+input.switch:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+/* Settings, Appearance: Light or Dark, and a switch to follow the phone */
+.theme-setting button.active {
+  background: var(--teal-light);
+  box-shadow: inset 0 0 0 1px #b7dcd3;
+}
+.theme-follow {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.theme-follow > svg {
+  flex: none;
+  color: var(--muted);
+}
+.theme-follow > span {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
 }

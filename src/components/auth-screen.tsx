@@ -20,7 +20,7 @@ import {
 } from "@/lib/types";
 import { nameFromLink, tidyLink } from "@/lib/links";
 import { dialogOpened } from "@/lib/history";
-import { Brand, Button, Notice } from "./ui";
+import { Brand, Button, LinkedInMark, Notice } from "./ui";
 import { InstallApp } from "./install-app";
 import { ScanModal } from "./recall-view";
 import { presentationAccount } from "@/lib/presentation";
@@ -41,19 +41,6 @@ const short = (field: ProfileField, value: string) =>
   field === "linkedin" || field === "instagram" || field === "website"
     ? value.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")
     : value;
-function LinkedInMark() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.6h.06c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.38 2.5 4.38 5.75v5.6h-4v-4.96c0-1.18-.02-2.7-1.7-2.7-1.7 0-1.96 1.28-1.96 2.61v5.05H9.5v-11Z" />
-    </svg>
-  );
-}
 export function AuthScreen({
   onSignIn,
   capabilities,

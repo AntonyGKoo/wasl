@@ -78,27 +78,48 @@ export function ThemeToggle() {
   );
 }
 
-// the full choice (Settings)
+// The full choice (Settings): Light or Dark side by side, and a switch to follow the phone
+// instead. With the switch on, the pair shows the look the phone is giving right now; picking
+// Light or Dark by hand switches it off.
 export function ThemeSetting() {
-  const { choice, choose } = useTheme();
-  const options: [ThemeChoice, string, typeof Sun][] = [
+  const { choice, dark, choose } = useTheme();
+  const follow = choice === "system";
+  const options: ["light" | "dark", string, typeof Sun][] = [
     ["light", "Light", Sun],
     ["dark", "Dark", Moon],
-    ["system", "Match my phone", Smartphone],
   ];
   return (
-    <div className="theme-setting" role="radiogroup" aria-label="Appearance">
-      {options.map(([value, label, Icon]) => (
-        <button
-          key={value}
-          role="radio"
-          aria-checked={choice === value}
-          className={choice === value ? "active" : ""}
-          onClick={() => choose(value)}
-        >
-          <Icon size={16} /> {label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="theme-setting" role="radiogroup" aria-label="Appearance">
+        {options.map(([value, label, Icon]) => {
+          const on = dark === (value === "dark");
+          return (
+            <button
+              key={value}
+              role="radio"
+              aria-checked={on}
+              className={on ? "active" : ""}
+              onClick={() => choose(value)}
+            >
+              <Icon size={16} /> {label}
+            </button>
+          );
+        })}
+      </div>
+      <label className="theme-follow">
+        <Smartphone size={18} aria-hidden="true" />
+        <span>Match my phone</span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          aria-label="Match my phone"
+          checked={follow}
+          onChange={(e) =>
+            choose(e.target.checked ? "system" : dark ? "dark" : "light")
+          }
+        />
+      </label>
+    </>
   );
 }

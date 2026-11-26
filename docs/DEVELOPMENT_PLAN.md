@@ -105,3 +105,13 @@ From the team chat on Nov 26: on My cards, the card in front showed a name, role
 - **The person who scans a card sees which accounts they are getting.** The rows used to say only "LinkedIn" and "Instagram". They now say "LinkedIn · ghada-alnaimi" and "Instagram · @ghada.designs", and a website shows its address. The same rows are on the saved person's page.
 - **Light is the default look.** Wasl used to open dark. It now opens light unless the person picks Dark or "Match my phone"; anyone who had picked a look keeps it. The clickable mockup opens light too (Dark mode is a switch in its Settings, or `?theme=dark` on its link), and its screenshots in `docs/mockup-screens` and its walkthrough video were retaken in the light look.
 
+## Photos that reach people, and a look with more colour (Nov 26)
+
+From the team chat on the evening of Nov 26.
+
+- **Profile photos now reach the people you share with.** Two things were wrong. A very large camera photo (a new phone takes 48 megapixels) could be more than the phone's browser would draw, and what was saved was a plain black square; the photo is now opened small, the result is checked, and a picture that came out as one plain colour is refused with a message instead of being saved. And someone who had saved a card before its owner added a photo never got it; a saved person's photo now follows their card whenever the network loads, as long as the card still shares a photo and its link is on.
+- **Cards feel like cards.** A soft sheen over each card's colour, rounder corners, a bigger photo and name, and an icon beside each detail (email, phone, LinkedIn, Instagram, website). The button under the card says **Edit card** (it said "Choose what it shares"), in the mockup too.
+- **Colour that shows what things are.** The tab you are on is bold. The three ways to add someone each have a tint (green, purple, orange). The sample-people note has an icon. The page has soft waves in two corners, drawn in code so they work in dark and on a laptop.
+- **Search.** The AI choice is a panel of its own with a switch, saying what is sent where; the examples carry a magnifier.
+- **Settings → Appearance.** Light and Dark sit side by side, and "Match my phone" is its own switch. Picking Light or Dark by hand switches it off.
+

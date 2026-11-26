@@ -201,21 +201,21 @@ export function NetworkView({
       <section className="add-connection" aria-labelledby="add-connection">
         <h2 id="add-connection">Add a connection</h2>
         <div className="add-options">
-          <button className="add-option" onClick={onScanCode}>
+          <button className="add-option mint" onClick={onScanCode}>
             <QrCode size={20} aria-hidden="true" />
             <span>
               <strong>Scan their code</strong>
               <span>They have Wasl</span>
             </span>
           </button>
-          <button className="add-option" onClick={onScan}>
+          <button className="add-option lilac" onClick={onScan}>
             <ScanLine size={20} aria-hidden="true" />
             <span>
               <strong>Scan a paper card</strong>
               <span>Wasl reads it for you</span>
             </span>
           </button>
-          <button className="add-option" onClick={onAdd}>
+          <button className="add-option peach" onClick={onAdd}>
             <PenLine size={20} aria-hidden="true" />
             <span>
               <strong>Type it in</strong>
@@ -226,6 +226,9 @@ export function NetworkView({
       </section>
       {samples.length ? (
         <div className="sample-note" role="note">
+          <span className="sample-icon" aria-hidden="true">
+            <Sparkles size={18} />
+          </span>
           <span>
             <strong>
               {samples.length} sample{" "}

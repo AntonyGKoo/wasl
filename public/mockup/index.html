@@ -1138,7 +1138,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
         </div>
         <div class="stack" style="margin-top:12px;gap:10px">
           <button class="btn" data-act="share">${ic("qr")}Share card</button>
-          <button class="btn secondary" data-act="edit-front">${ic("eye")}Choose what it shares</button>
+          <button class="btn secondary" data-act="edit-front">${ic("pencil")}Edit card</button>
           <div class="card-about"><b>${kindName(S.front)} card</b><span>${KIND_FOR[S.front]}${order.length > 1 ? " Tap another card to switch." : ""}</span></div>
           ${more.length ? `<button class="add-card" data-act="add-card"><span class="ic">${ic("plus")}</span><span><b>Add a card</b><span>${order.length > 1 ? "Another card for a different crowd" : "Like an Event card that shares less"}</span></span></button>` : ""}
         </div>`;

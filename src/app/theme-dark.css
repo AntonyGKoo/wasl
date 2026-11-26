@@ -433,19 +433,19 @@
 }
 :where(:root[data-theme="dark"]) .digital-card {
   color: white;
-  background: #167a82;
+  background-color: #167a82;
 }
 :where(:root[data-theme="dark"]) .digital-card.violet,
 :where(:root[data-theme="dark"]) .public-card-cover.violet {
-  background: #7765a9;
+  background-color: #7765a9;
 }
 :where(:root[data-theme="dark"]) .digital-card.coral,
 :where(:root[data-theme="dark"]) .public-card-cover.coral {
-  background: #bb7b63;
+  background-color: #bb7b63;
 }
 :where(:root[data-theme="dark"]) .digital-card.ink,
 :where(:root[data-theme="dark"]) .public-card-cover.ink {
-  background: #293c53;
+  background-color: #293c53;
 }
 :where(:root[data-theme="dark"]) .digital-card:after {
   border: 1px solid #3d3d3d12;
@@ -567,7 +567,7 @@
   border: 1px solid var(--line);
 }
 :where(:root[data-theme="dark"]) .public-card-cover {
-  background: #167a82;
+  background-color: #167a82;
   color: #fff;
 }
 :where(:root[data-theme="dark"]) .public-card-content > .avatar {
@@ -1075,18 +1075,18 @@
 }
 :where(:root[data-theme="dark"]) .stack-peek {
   border: 0;
-  background: #167a82;
+  background-color: #167a82;
   color: white;
   box-shadow: 0 -4px 14px #0000004e;
 }
 :where(:root[data-theme="dark"]) .stack-peek.violet {
-  background: #7765a9;
+  background-color: #7765a9;
 }
 :where(:root[data-theme="dark"]) .stack-peek.coral {
-  background: #bb7b63;
+  background-color: #bb7b63;
 }
 :where(:root[data-theme="dark"]) .stack-peek.ink {
-  background: #293c53;
+  background-color: #293c53;
 }
 :where(:root[data-theme="dark"]) .stack-front {
   box-shadow: 0 -6px 18px #00000073;
@@ -1137,4 +1137,89 @@
 }
 :where(:root[data-theme="dark"]) .save-state svg {
   color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .digital-card,
+:where(:root[data-theme="dark"]) .stack-peek,
+:where(:root[data-theme="dark"]) .public-card-cover {
+  background-image: var(--card-sheen);
+}
+:where(:root[data-theme="dark"]) .stack-front {
+  box-shadow: var(--card-shadow);
+}
+:where(:root[data-theme="dark"]) .app-main {
+  background-image: var(--waves-top), var(--waves-bottom);
+}
+:where(:root[data-theme="dark"]) .add-option.mint {
+  background: #293c37;
+  border-color: #415851;
+}
+:where(:root[data-theme="dark"]) .add-option.lilac {
+  background: #2b253c;
+  border-color: #413a56;
+}
+:where(:root[data-theme="dark"]) .add-option.lilac > svg {
+  color: #a497d3;
+}
+:where(:root[data-theme="dark"]) .add-option.peach {
+  background: #442f20;
+  border-color: #5e4838;
+}
+:where(:root[data-theme="dark"]) .add-option.peach > svg {
+  color: #d78f60;
+}
+:where(:root[data-theme="dark"]) .sample-note {
+  border: 1px solid var(--line);
+  background: #1b2027;
+}
+:where(:root[data-theme="dark"]) .sample-icon {
+  background: var(--teal-light);
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .sample-note .text-button {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .ai-panel {
+  background: #2c3235;
+}
+:where(:root[data-theme="dark"]) .ai-panel.on {
+  background: var(--teal-light);
+}
+:where(:root[data-theme="dark"]) .ai-panel > .ai-panel-icon {
+  background: #1b2027;
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .ai-panel > .ai-panel-text {
+  color: var(--muted);
+}
+:where(:root[data-theme="dark"]) .ai-panel-text strong {
+  color: var(--ink);
+}
+:where(:root[data-theme="dark"]) .suggestions button {
+  background: #1b2027;
+}
+:where(:root[data-theme="dark"]) .suggestions button svg {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) input.switch {
+  box-shadow: none;
+}
+:where(:root[data-theme="dark"]) input.switch::after {
+  background: #1b2027;
+  box-shadow: 0 1px 3px #00000080;
+}
+:where(:root[data-theme="dark"]) input.switch:checked {
+  background: var(--teal-solid);
+}
+:where(:root[data-theme="dark"]) input.switch:focus-visible {
+  outline: 2px solid var(--teal);
+}
+:where(:root[data-theme="dark"]) .theme-setting button.active {
+  background: var(--teal-light);
+  box-shadow: inset 0 0 0 1px #b7dcd3;
+}
+:where(:root[data-theme="dark"]) .theme-follow > svg {
+  color: var(--muted);
+}
+:where(:root[data-theme="dark"]) .theme-follow > span {
+  color: var(--ink);
 }

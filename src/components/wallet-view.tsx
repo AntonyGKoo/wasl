@@ -18,6 +18,9 @@ import {
   ShieldCheck,
   Trash2,
   Pencil,
+  Globe,
+  Mail,
+  Phone,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import {
@@ -32,7 +35,15 @@ import {
   type ProfileField,
   type User,
 } from "@/lib/types";
-import { Avatar, Button, Modal, Notice, ProfileFields } from "./ui";
+import {
+  Avatar,
+  Button,
+  InstagramMark,
+  LinkedInMark,
+  Modal,
+  Notice,
+  ProfileFields,
+} from "./ui";
 import { ScanModal } from "./recall-view";
 import { squarePhoto } from "@/lib/photo";
 import { linkText } from "@/lib/links";
@@ -98,9 +109,10 @@ export function WalletView({
       <section className="page-intro cards-intro">
         <div>
           <h1>My cards</h1>
+          {/* on a phone the second sentence makes way for the cards (the Share dialog says it too) */}
           <p>
-            Each card shares only what you switch on. Your notes are never on a
-            card.
+            Each card shares only what you switch on.
+            <span className="intro-more"> Your notes are never on a card.</span>
           </p>
         </div>
         <Button variant="secondary" onClick={() => setEditing(null)}>
@@ -155,7 +167,7 @@ export function WalletView({
               <QrCode size={16} /> Share card
             </Button>
             <Button variant="secondary" onClick={() => setEditing(front)}>
-              <Pencil size={15} /> Choose what it shares
+              <Pencil size={15} /> Edit card
             </Button>
             <div className="wallet-card-info">
               <div>
@@ -245,12 +257,18 @@ export function CardFace({
     Boolean,
   );
   const lines = [
-    shown("email"),
-    shown("phone"),
-    linkText("linkedin", shown("linkedin")),
-    linkText("instagram", shown("instagram")),
-    linkText("website", shown("website")),
-  ].filter(Boolean);
+    { icon: <Mail size={14} />, text: shown("email") },
+    { icon: <Phone size={14} />, text: shown("phone") },
+    {
+      icon: <LinkedInMark size={14} />,
+      text: linkText("linkedin", shown("linkedin")),
+    },
+    {
+      icon: <InstagramMark size={14} />,
+      text: linkText("instagram", shown("instagram")),
+    },
+    { icon: <Globe size={14} />, text: linkText("website", shown("website")) },
+  ].filter((line) => line.text);
   // a card with no way to reach you on it says what it does share, in a word each
   const shares = card.fields
     .filter((f) => (f === "photo" ? profile.photo : profile[f]))
@@ -277,7 +295,10 @@ export function CardFace({
         {lines.length ? (
           <ul className="digital-card-lines" aria-label="Shared on this card">
             {lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line.text}>
+                {line.icon}
+                <span>{line.text}</span>
+              </li>
             ))}
           </ul>
         ) : (

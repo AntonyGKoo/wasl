@@ -280,25 +280,39 @@ export function RecallView({
               <ArrowRight size={19} />
             </Button>
           </div>
-          {/* the AI option only appears once an AI key is connected, so nothing looks broken */}
-          {capabilities.ai ? (
-            <label className="checkbox-label ai-toggle">
-              <input
-                type="checkbox"
-                checked={ai}
-                onChange={(e) => setAi(e.target.checked)}
-              />
-              <span>Use AI to understand my memory</span>
-            </label>
-          ) : null}
-          <p className="search-privacy">
-            {ai
-              ? "Your question and the saved details that might match are sent to OpenAI, which picks the people who fit."
-              : capabilities.ai
-                ? "With AI off, Wasl searches your saved details by keyword and sends nothing to an AI provider."
-                : "Searches the details, notes and places you saved. Nothing leaves your account."}
-          </p>
         </form>
+        {/* The AI choice, as a panel that stands out: what it does, what is sent, and a switch.
+            Without an AI key there is no switch, so nothing looks broken. */}
+        <label className={`ai-panel ${ai ? "on" : ""}`}>
+          <span className="ai-panel-icon" aria-hidden="true">
+            <Sparkles size={18} />
+          </span>
+          <span className="ai-panel-text">
+            <strong>
+              {capabilities.ai
+                ? "Use AI to understand my memory"
+                : "Search what you saved"}
+            </strong>
+            <span id="ai-panel-what">
+              {ai
+                ? "Your question and the saved details that might match are sent to OpenAI, which picks the people who fit."
+                : capabilities.ai
+                  ? "With AI off, Wasl searches your saved details by keyword and sends nothing to an AI provider."
+                  : "Searches the details, notes and places you saved. Nothing leaves your account."}
+            </span>
+          </span>
+          {capabilities.ai ? (
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              aria-label="Use AI to understand my memory"
+              aria-describedby="ai-panel-what"
+              checked={ai}
+              onChange={(e) => setAi(e.target.checked)}
+            />
+          ) : null}
+        </label>
         <div className="suggestions" aria-label="Examples from your network">
           {examples.map((q) => (
             <button
@@ -308,8 +322,8 @@ export function RecallView({
                 void search(undefined, q);
               }}
             >
+              <Search size={14} aria-hidden="true" />
               {q}
-              <ArrowRight size={12} />
             </button>
           ))}
         </div>
