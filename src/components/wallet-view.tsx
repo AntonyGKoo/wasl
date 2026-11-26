@@ -842,6 +842,12 @@ export function ProfileView({
   const [profile, setProfile] = useState<Profile>(user.profile);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  // what happened to the photo, said next to the photo (the form's own messages are at the
+  // bottom of a long page, where nobody adding a photo is looking)
+  const [photoNote, setPhotoNote] = useState<{
+    text: string;
+    error: boolean;
+  } | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [scanning, setScanning] = useState(false);
@@ -864,31 +870,30 @@ export function ProfileView({
     }
   }
   // the photo is saved right away, on top of the last saved profile
-  async function savePhoto(photo: string) {
+  async function savePhoto(photo: string | Promise<string>) {
     setPhotoBusy(true);
-    setError("");
-    setMessage("");
+    setPhotoNote(null);
     try {
+      // a large photo takes a moment to read: the button shows it is busy meanwhile
+      const picture = await photo;
       const result = await api<{ user: User }>("profile", "PUT", {
         ...user.profile,
-        photo,
+        photo: picture,
       });
       onSaved(result.user);
-      setProfile((p) => ({ ...p, photo }));
-      setMessage(photo ? "Photo saved." : "Photo removed.");
+      setProfile((p) => ({ ...p, photo: picture }));
+      setPhotoNote({
+        text: picture ? "Photo saved." : "Photo removed.",
+        error: false,
+      });
     } catch (e) {
-      setError((e as Error).message);
+      setPhotoNote({ text: (e as Error).message, error: true });
     } finally {
       setPhotoBusy(false);
     }
   }
-  async function choosePhoto(file?: File) {
-    if (!file) return;
-    try {
-      await savePhoto(await squarePhoto(file));
-    } catch (e) {
-      setError((e as Error).message);
-    }
+  function choosePhoto(file?: File) {
+    if (file) void savePhoto(squarePhoto(file));
   }
   return (
     <>
@@ -930,14 +935,18 @@ export function ProfileView({
             <div className="photo-actions">
               <label className={`text-button ${photoBusy ? "busy" : ""}`}>
                 <Camera size={15} />
-                {profile.photo ? "Change photo" : "Add a photo"}
+                {photoBusy
+                  ? "Reading photo…"
+                  : profile.photo
+                    ? "Change photo"
+                    : "Add a photo"}
                 <input
                   type="file"
                   accept="image/*"
                   hidden
                   disabled={photoBusy}
                   onChange={(e) => {
-                    void choosePhoto(e.target.files?.[0]);
+                    choosePhoto(e.target.files?.[0]);
                     e.target.value = "";
                   }}
                 />
@@ -953,6 +962,14 @@ export function ProfileView({
                 </button>
               ) : null}
             </div>
+            {photoNote ? (
+              <p
+                className={`photo-note ${photoNote.error ? "error" : ""}`}
+                role={photoNote.error ? "alert" : "status"}
+              >
+                {photoNote.text}
+              </p>
+            ) : null}
           </div>
         </div>
         <div className="strength" aria-label="Profile strength">

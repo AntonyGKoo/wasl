@@ -1025,7 +1025,9 @@ test("a profile photo is saved as a real picture, a blank one is refused, and pe
       (await (await page.request.get("/api/session")).json()).user.profile
         .photo as string;
     await choose("big");
-    await expect(page.getByText("Photo saved.")).toBeVisible();
+    // said next to the photo, not at the bottom of the long form
+    const beside = page.locator(".profile-editor-heading");
+    await expect(beside.getByRole("status")).toHaveText("Photo saved.");
     const photo = await savedPhoto();
     // a real picture of this size is several KB; a plain black square is under 2
     expect(photo.length).toBeGreaterThan(3000);
@@ -1051,11 +1053,10 @@ test("a profile photo is saved as a real picture, a blank one is refused, and pe
     expect(colours).toBeGreaterThan(40);
     // a picture that comes out as one plain colour is refused, and the photo stays
     await choose("black");
-    await expect(
-      page.getByText(
-        "Wasl couldn't read that photo. Try another one, or a screenshot of it.",
-      ),
-    ).toBeVisible();
+    await expect(beside.getByRole("alert")).toHaveText(
+      "Wasl couldn't read that photo. Try another one, or a screenshot of it.",
+    );
+    await expect(beside.getByRole("alert")).toBeInViewport();
     expect(await savedPhoto()).toBe(photo);
 
     // Bob never tapped anything: Layla's photo is on his copy the next time his network loads,

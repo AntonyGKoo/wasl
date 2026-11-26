@@ -4844,3 +4844,23 @@ input.switch:focus-visible {
   font-weight: 500;
   color: var(--ink);
 }
+
+/* what happened to the photo, said next to the photo */
+.profile-editor-heading p.photo-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--teal);
+}
+.profile-editor-heading p.photo-note.error {
+  color: #a64449;
+}
+/* Light and Dark are full-size taps on a phone; a search hint that doesn't fit ends in dots */
+@media (max-width: 760px) {
+  .theme-setting button {
+    min-height: 44px;
+  }
+}
+.recall-input input {
+  text-overflow: ellipsis;
+}

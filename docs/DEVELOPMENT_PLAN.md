@@ -115,3 +115,12 @@ From the team chat on the evening of Nov 26.
 - **Search.** The AI choice is a panel of its own with a switch, saying what is sent where; the examples carry a magnifier.
 - **Settings → Appearance.** Light and Dark sit side by side, and "Match my phone" is its own switch. Picking Light or Dark by hand switches it off.
 
+
+## One more check, with hard cases (Nov 26)
+
+A last pass before telling the team, this time with the cases a script with made-up data misses: real photo files, the smallest phones, Arabic and very long details.
+
+- **What happened to a photo is said next to the photo.** "Photo saved." and "Wasl couldn't read that photo…" used to appear at the bottom of the long Profile form, off the screen on a phone, so a refused photo looked like nothing had happened. They now sit under the photo's own buttons, and the button says "Reading photo…" while a large one is read.
+- **Tried with real files:** a 48-megapixel camera photo, a phone photo stored sideways with its "turn me" flag (comes out upright), a see-through logo (white background, not black), a very wide panorama, a 24-pixel picture and a WebP are all saved as real pictures; a plain black or white picture, a broken file and a text file are refused and the photo that was there stays.
+- **Small things:** Light and Dark are full-size taps on a phone (44 px); a search hint that doesn't fit a narrow phone ends in "…" instead of being cut mid-letter.
+- **Checked and left as they are:** nothing scrolls sideways or is cut off at 320 px and 360 px wide, in light and dark; an Arabic name and very long details stay inside the card and the shared page. With three cards and all five details on a short screen (an iPhone SE in Safari), Share card needs a small scroll.

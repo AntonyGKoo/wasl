@@ -1223,3 +1223,9 @@
 :where(:root[data-theme="dark"]) .theme-follow > span {
   color: var(--ink);
 }
+:where(:root[data-theme="dark"]) .profile-editor-heading p.photo-note {
+  color: var(--teal);
+}
+:where(:root[data-theme="dark"]) .profile-editor-heading p.photo-note.error {
+  color: #d29295;
+}
