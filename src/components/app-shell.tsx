@@ -545,7 +545,7 @@ function SettingsView({
         </section>
         <section>
           <h3>Appearance</h3>
-          <p>Wasl is dark unless you pick Light, or let it match your phone.</p>
+          <p>Wasl is light unless you pick Dark, or let it match your phone.</p>
           <ThemeSetting />
         </section>
         <section>

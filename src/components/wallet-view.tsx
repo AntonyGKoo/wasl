@@ -35,6 +35,7 @@ import {
 import { Avatar, Button, Modal, Notice, ProfileFields } from "./ui";
 import { ScanModal } from "./recall-view";
 import { squarePhoto } from "@/lib/photo";
+import { linkText } from "@/lib/links";
 export function WalletView({
   cards,
   user,
@@ -229,46 +230,59 @@ export function WalletView({
   );
 }
 // The card as other people see it, used in the wallet and as a live preview while editing.
+// Its foot spells out what the card shares: the email and phone, and the LinkedIn, Instagram
+// and website accounts by name, so the owner sees at a glance what someone who scans it gets.
 export function CardFace({
   card,
   profile,
-  detailed = false,
 }: {
   card: Pick<Card, "label" | "kind" | "color" | "fields">;
   profile: Partial<Profile>;
-  detailed?: boolean;
 }) {
   const has = (f: CardField) => card.fields.includes(f);
   const shown = (f: ProfileField) => (has(f) ? profile[f] || "" : "");
   const work = [shown("title"), shown("company") || shown("university")].filter(
     Boolean,
   );
-  const lines = detailed
-    ? (["email", "phone", "linkedin", "instagram", "website"] as const)
-        .map((f) => shown(f).replace(/^https?:\/\/(www\.)?/, ""))
-        .filter(Boolean)
-    : [];
+  const lines = [
+    shown("email"),
+    shown("phone"),
+    linkText("linkedin", shown("linkedin")),
+    linkText("instagram", shown("instagram")),
+    linkText("website", shown("website")),
+  ].filter(Boolean);
+  // a card with no way to reach you on it says what it does share, in a word each
+  const shares = card.fields
+    .filter((f) => (f === "photo" ? profile.photo : profile[f]))
+    .map((f) => shortField[f])
+    .join(" · ");
   return (
     <div className={`digital-card ${card.color}`}>
       <div className="digital-card-top">
         <span className="mini-wordmark">wasl</span>
-        <span>{kindLabels[card.kind]}</span>
-      </div>
-      <Avatar
-        name={profile.name || "You"}
-        photo={has("photo") ? profile.photo : undefined}
-      />
-      <h2>{profile.name || "Your name"}</h2>
-      <p>{work.join(" · ")}</p>
-      {lines.length ? (
-        <ul className="digital-card-lines">
-          {lines.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="digital-card-bottom">
         <span>{card.label || kindLabels[card.kind]}</span>
+      </div>
+      {/* on a phone the photo sits beside the name, which leaves room for the details below */}
+      <div className="digital-card-who">
+        <Avatar
+          name={profile.name || "You"}
+          photo={has("photo") ? profile.photo : undefined}
+        />
+        <div>
+          <h2>{profile.name || "Your name"}</h2>
+          <p>{work.join(" · ")}</p>
+        </div>
+      </div>
+      <div className="digital-card-bottom">
+        {lines.length ? (
+          <ul className="digital-card-lines" aria-label="Shared on this card">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : (
+          <span>{shares}</span>
+        )}
         <QrCode size={26} />
       </div>
     </div>
@@ -371,11 +385,7 @@ function CardForm({
         <div className="card-editor">
           <div className="card-preview">
             <span className="eyebrow">What they&rsquo;ll see</span>
-            <CardFace
-              card={{ label, kind, color, fields }}
-              profile={profile}
-              detailed
-            />
+            <CardFace card={{ label, kind, color, fields }} profile={profile} />
             <p className="muted small-copy">{kindHints[kind]}</p>
           </div>
           <div className="card-settings">

@@ -286,32 +286,32 @@ test("text capture always requires review before saving", async ({ page }) => {
     page.getByRole("heading", { name: "Sara Smith", exact: true }).last(),
   ).toBeVisible();
 });
-test("dark by default, with light or the phone's setting as choices", async ({
+test("light by default, with dark or the phone's setting as choices", async ({
   page,
 }) => {
   const theme = page.locator("html");
-  // a phone in light mode still opens Wasl dark until the person picks otherwise
-  await page.emulateMedia({ colorScheme: "light" });
+  // a phone in dark mode still opens Wasl light until the person picks otherwise
+  await page.emulateMedia({ colorScheme: "dark" });
   await signup(page, "Theme QA");
+  await expect(theme).toHaveAttribute("data-theme", "light");
+  // the top bar switch picks dark, and the choice is kept after a reload
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(theme).toHaveAttribute("data-theme", "dark");
-  // the top bar switch picks light, and the choice is kept after a reload
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await expect(theme).toHaveAttribute("data-theme", "light");
   await page.reload();
-  await expect(theme).toHaveAttribute("data-theme", "light");
-  // Settings: follow the phone, then back to dark
+  await expect(theme).toHaveAttribute("data-theme", "dark");
+  // Settings: follow the phone, then back to light
   await page
     .locator("nav button:visible, aside button:visible")
     .filter({ hasText: "Settings" })
     .first()
     .click();
   await page.getByRole("radio", { name: "Match my phone" }).click();
-  await expect(theme).toHaveAttribute("data-theme", "light");
-  await page.emulateMedia({ colorScheme: "dark" });
   await expect(theme).toHaveAttribute("data-theme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
-  await page.getByRole("radio", { name: "Dark" }).click();
-  await expect(theme).toHaveAttribute("data-theme", "dark");
+  await expect(theme).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("radio", { name: "Light" }).click();
+  await expect(theme).toHaveAttribute("data-theme", "light");
 });
 test("search says when there is no one to search; sample people make it work and leave in one tap", async ({
   page,
@@ -873,4 +873,70 @@ test("My cards is a stack: tap a card behind to bring it to the front, and it st
   // the choice is remembered on this phone
   await page.reload();
   await expect(front).toHaveText("Professional");
+});
+
+test("a card spells out what it shares: on My cards, and for the person who scans it", async ({
+  page,
+  browser,
+}) => {
+  const email = await signup(page, "Layla Hassan");
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  await page.getByText("More details").click();
+  await page
+    .getByLabel("LinkedIn", { exact: true })
+    .fill("linkedin.com/in/layla-hassan");
+  await page.getByLabel("Instagram", { exact: true }).fill("@layla.designs");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(
+    page.getByText("Your profile and active card links are updated."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cards", exact: true }).click();
+  // the card in front lists what it shares, each account by name
+  const shared = page
+    .locator(".stack-front")
+    .getByRole("list", { name: "Shared on this card" });
+  await expect(shared.getByText(email, { exact: true })).toBeVisible();
+  await expect(
+    shared.getByText("linkedin.com/in/layla-hassan", { exact: true }),
+  ).toBeVisible();
+  // Instagram isn't on a Professional card until it is switched on; then it shows as a handle
+  await expect(shared.getByText("@layla.designs")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Choose what it shares", exact: true })
+    .click();
+  const editor = page.getByRole("dialog", {
+    name: "Edit your Professional card",
+  });
+  await editor.getByRole("checkbox", { name: /^Instagram/ }).check();
+  await expect(
+    editor
+      .getByRole("list", { name: "Shared on this card" })
+      .getByText("@layla.designs", { exact: true }),
+  ).toBeVisible();
+  await editor.getByRole("button", { name: "Save card", exact: true }).click();
+  await expect(
+    shared.getByText("@layla.designs", { exact: true }),
+  ).toBeVisible();
+  // with the details on it, Share is still on the first screen
+  const share = page.getByRole("button", { name: "Share card", exact: true });
+  expect(await onFirstScreen(page, share)).toBe(true);
+  await share.click();
+  const linkField = page.getByLabel("Share link", { exact: true });
+  await expect(linkField).toHaveValue(/\/c\/[A-Za-z0-9_-]{43}$/);
+  const link = await linkField.inputValue();
+  // someone who scans the code sees which accounts they are getting, not just "LinkedIn"
+  const other = await browser.newContext({ baseURL: "http://127.0.0.1:3100" });
+  try {
+    const visitor = await other.newPage();
+    await visitor.goto(link);
+    await expect(
+      visitor.getByRole("link", { name: "LinkedIn · layla-hassan" }),
+    ).toHaveAttribute("href", "https://linkedin.com/in/layla-hassan");
+    await expect(
+      visitor.getByRole("link", { name: "Instagram · @layla.designs" }),
+    ).toHaveAttribute("href", "https://instagram.com/layla.designs");
+    await expect(visitor.getByRole("link", { name: email })).toBeVisible();
+  } finally {
+    await other.close();
+  }
 });

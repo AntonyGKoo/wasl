@@ -96,3 +96,12 @@ From the team chat on Nov 16 and 17. Each change was user-tested with two phones
 - **AI search is tested for real on the live site.** The live AI check (`/api/health/ai`, and Settings → AI and scanning) now runs one real AI search on three made-up people, the same request a search sends. It asks "who could look over my resume" and must find the person whose note says "CV", which keyword search can't. This shows AI search works with the live OpenAI account without signing in to anyone's account.
 - **Small fixes found in the last user test.** While the question "Can … record your chat?" shows, Escape no longer closes the page behind it and Tab stays on its two buttons. The other person's bar says "… can take notes of your chat" (true before and during the recording). The words heard while recording show one phrase per line. On the shared-card page the bar sits at the bottom of the screen. The empty Search page says **Scan a paper card**, like Network.
 
+## What a card shares, spelled out; light by default (Nov 26)
+
+From the team chat on Nov 26: on My cards, the card in front showed a name, role and company, but not the details it shares. The mockup's card does.
+
+- **The card in front lists what it shares**, at its foot, next to the QR code: the email, the phone, and each account by name (`linkedin.com/in/…`, `@handle`, the website). A card with nothing to reach you by says what it does share ("Name · Role"). The top corner shows the card's own name, the same as its strip in the stack. A long email is cut with "…" at the card's edge.
+- **On a phone the photo sits beside the name**, so the card stays short: Share card is still on the first screen with three cards and all five details switched on.
+- **The person who scans a card sees which accounts they are getting.** The rows used to say only "LinkedIn" and "Instagram". They now say "LinkedIn · ghada-alnaimi" and "Instagram · @ghada.designs", and a website shows its address. The same rows are on the saved person's page.
+- **Light is the default look.** Wasl used to open dark. It now opens light unless the person picks Dark or "Match my phone"; anyone who had picked a look keeps it. The clickable mockup still opens dark.
+

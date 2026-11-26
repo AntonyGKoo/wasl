@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nameFromLink, tidyLink } from "../src/lib/links";
+import { linkLabel, linkText, nameFromLink, tidyLink } from "../src/lib/links";
 import { readContactCode } from "../src/lib/contact-code";
 import { keepValidFields } from "../src/server/scan";
 import { profileSchema } from "../src/lib/validation";
@@ -112,4 +112,53 @@ test("AI card reading keeps every detail it got right and blanks the ones it got
   // nothing usable at all: fall back to the rules
   assert.equal(keepValidFields({ title: "Designer" }), null);
   assert.equal(keepValidFields("not an object"), null);
+});
+
+test("a saved link reads as the account's name on a card and on its row", () => {
+  // on the card face: short, one line, and it names the account
+  assert.equal(
+    linkText("linkedin", "https://www.linkedin.com/in/ghada-alnaimi/"),
+    "linkedin.com/in/ghada-alnaimi",
+  );
+  assert.equal(
+    linkText(
+      "linkedin",
+      "https://www.linkedin.com/in/ghada-alnaimi?utm_source=share",
+    ),
+    "linkedin.com/in/ghada-alnaimi",
+  );
+  assert.equal(
+    linkText("instagram", "https://www.instagram.com/ghada.designs/"),
+    "@ghada.designs",
+  );
+  assert.equal(
+    linkText("website", "https://www.ghada.dev/portfolio/"),
+    "ghada.dev/portfolio",
+  );
+  // a link saved before links were tidied, or one that isn't a profile, still reads sensibly
+  assert.equal(linkText("instagram", "@antony.gu"), "@antony.gu");
+  assert.equal(
+    linkText("instagram", "https://instagram.com/p/abc/def"),
+    "instagram.com/p/abc/def",
+  );
+  assert.equal(linkText("linkedin", ""), "");
+  // on the row someone taps: the service, then the account
+  assert.equal(
+    linkLabel("linkedin", "https://www.linkedin.com/in/ghada-alnaimi/"),
+    "LinkedIn · ghada-alnaimi",
+  );
+  assert.equal(
+    linkLabel("linkedin", "https://www.linkedin.com/company/pearl-labs"),
+    "LinkedIn · company/pearl-labs",
+  );
+  assert.equal(
+    linkLabel("linkedin", "https://www.linkedin.com/influencer/x"),
+    "LinkedIn · influencer/x",
+  );
+  assert.equal(linkLabel("linkedin", "https://linkedin.com"), "LinkedIn");
+  assert.equal(
+    linkLabel("instagram", "https://instagram.com/ghada.designs"),
+    "Instagram · @ghada.designs",
+  );
+  assert.equal(linkLabel("website", "https://ghada.dev/"), "ghada.dev");
 });

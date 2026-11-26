@@ -1,5 +1,5 @@
 "use client";
-import { linkFields, tidyLink, type LinkField } from "@/lib/links";
+import { linkFields, linkLabel, tidyLink, type LinkField } from "@/lib/links";
 import { dialogOpened } from "@/lib/history";
 import {
   useEffect,
@@ -281,13 +281,9 @@ export function ProfileLinks({ profile }: { profile: Partial<Profile> }) {
       : null,
     ...(["linkedin", "instagram", "website"] as const)
       .filter((key) => profile[key] && /^https?:\/\//i.test(profile[key]!))
+      // the account by name: "LinkedIn · antonygu", "Instagram · @antony.gu", "mysite.dev"
       .map((key) => ({
-        label:
-          key === "linkedin"
-            ? "LinkedIn"
-            : key === "instagram"
-              ? "Instagram"
-              : "Website",
+        label: linkLabel(key, profile[key]!),
         href: profile[key]!,
       })),
   ].filter((v): v is { label: string; href: string } => !!v);

@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   description: "Remember who you met, why it mattered, and who can help next.",
   applicationName: "Wasl",
   // opened from the home screen, it runs full screen with its own name
-  appleWebApp: { capable: true, title: "Wasl", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "Wasl", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   // the browser bar matches the page in light and dark
-  // dark by default; the theme switch updates it
-  themeColor: "#111418",
+  // light by default; the theme switch updates it
+  themeColor: "#f6f8fa",
   width: "device-width",
   initialScale: 1,
   // an installed app keeps one size: no pinch or double-tap zoom

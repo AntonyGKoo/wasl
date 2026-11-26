@@ -453,7 +453,7 @@
 :where(:root[data-theme="dark"]) .digital-card-top > span:last-child {
   color: #fffd;
 }
-:where(:root[data-theme="dark"]) .digital-card > .avatar {
+:where(:root[data-theme="dark"]) .digital-card-who > .avatar {
   color: white;
   background: #ffffff26;
 }
@@ -657,7 +657,7 @@
 :where(:root[data-theme="dark"]) .avatar.photo {
   background: #2c3437;
 }
-:where(:root[data-theme="dark"]) .digital-card > .avatar.photo {
+:where(:root[data-theme="dark"]) .digital-card-who > .avatar.photo {
   background: #ffffff26;
 }
 :where(:root[data-theme="dark"]) .swatch {

@@ -43,3 +43,41 @@ export function nameFromLink(link: string): string {
     return "";
   }
 }
+
+// A saved link the way it reads on a card: "linkedin.com/in/antonygu", "@antony.gu",
+// "mysite.dev". Short enough for one line, and it names the account.
+export function linkText(field: LinkField, link: string): string {
+  const typed = link.trim();
+  if (!typed) return "";
+  try {
+    const url = new URL(tidyLink(field, typed));
+    const host = url.hostname.replace(/^www\./i, "");
+    let path = url.pathname.replace(/\/+$/, "");
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      // a link with a stray % stays as it was typed
+    }
+    if (field === "instagram" && /(^|\.)instagram\.com$/i.test(host)) {
+      const handle = path.match(/^\/([^/]+)$/)?.[1];
+      if (handle) return `@${handle}`;
+    }
+    return `${host}${path}`;
+  } catch {
+    return typed;
+  }
+}
+// The same link as a row someone taps on a card they received: the service, then the account,
+// "LinkedIn · antonygu" or "Instagram · @antony.gu". A website is just its address.
+export function linkLabel(field: LinkField, link: string): string {
+  const text = linkText(field, link);
+  if (!text || field === "website") return text;
+  const service = field === "linkedin" ? "LinkedIn" : "Instagram";
+  const account = text.replace(
+    field === "linkedin"
+      ? /^linkedin\.com(?:\/in(?=\/|$))?\/?/i
+      : /^instagram\.com\/?/i,
+    "",
+  );
+  return account ? `${service} · ${account}` : service;
+}

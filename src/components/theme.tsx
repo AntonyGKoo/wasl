@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Smartphone, Sun } from "lucide-react";
 
-// Dark by default; the person can pick Light or "Match my phone", remembered on this device.
+// Light by default; the person can pick Dark or "Match my phone", remembered on this device.
 // The page is themed before it first paints by the script in app/layout.tsx.
 import { THEME_KEY as KEY } from "@/lib/theme-script";
 export type ThemeChoice = "system" | "light" | "dark";
@@ -12,9 +12,9 @@ const systemDark = () =>
 function readChoice(): ThemeChoice {
   try {
     const v = window.localStorage.getItem(KEY);
-    return v === "light" || v === "system" ? v : "dark";
+    return v === "dark" || v === "system" ? v : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 function apply(choice: ThemeChoice) {
@@ -35,8 +35,8 @@ function save(choice: ThemeChoice) {
 }
 
 export function useTheme() {
-  const [choice, setChoice] = useState<ThemeChoice>("dark");
-  const [dark, setDark] = useState(true);
+  const [choice, setChoice] = useState<ThemeChoice>("light");
+  const [dark, setDark] = useState(false);
   useEffect(() => {
     const sync = () => {
       const c = readChoice();
@@ -82,8 +82,8 @@ export function ThemeToggle() {
 export function ThemeSetting() {
   const { choice, choose } = useTheme();
   const options: [ThemeChoice, string, typeof Sun][] = [
-    ["dark", "Dark", Moon],
     ["light", "Light", Sun],
+    ["dark", "Dark", Moon],
     ["system", "Match my phone", Smartphone],
   ];
   return (
