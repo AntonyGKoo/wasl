@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Wasl Clickable Mockup</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23087f83'/%3E%3Ccircle cx='17' cy='22' r='6' fill='%23f2a36d'/%3E%3Ccircle cx='32' cy='30' r='6' fill='%23a08ee6'/%3E%3Ccircle cx='47' cy='18' r='6' fill='%235cc4b8'/%3E%3Cpath d='M12 36c6 14 14 14 20 2c6 12 14 12 20-6' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=q==="light"||q==="dark"?q:localStorage.getItem("wasl.mockup.theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=q==="light"||q==="dark"?q:localStorage.getItem("wasl.mockup.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
@@ -43,7 +43,7 @@ html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
   --body: "DM Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
-/* The light look (Settings → Dark mode off, or ?theme=light). Cards keep their colors. */
+/* The light look, which the mockup opens in (Settings → Dark mode, or ?theme=dark, switches to the dark one). Cards keep their colors. */
 :root[data-theme="light"] {
   color-scheme: light;
   --page: #e8ecf0;
@@ -1422,7 +1422,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
     settings() {
       return `<div class="topline"><h2 class="title">Settings</h2></div>
         <div class="panel" style="margin-top:12px;padding-block:4px">
-          <div class="setting"><div><b>Dark mode</b><span>Switch it off for the light look.</span></div><button class="switch" role="switch" aria-checked="${document.documentElement.getAttribute("data-theme") !== "light"}" data-act="theme" aria-label="Dark mode"></button></div>
+          <div class="setting"><div><b>Dark mode</b><span>Switch it on for the dark look.</span></div><button class="switch" role="switch" aria-checked="${document.documentElement.getAttribute("data-theme") !== "light"}" data-act="theme" aria-label="Dark mode"></button></div>
           <div class="setting"><div><b>Ask both people before recording</b><span>Always on. Wasl never records one-sided.</span></div><button class="switch" role="switch" aria-checked="true" disabled aria-label="Ask both people before recording"></button></div>
           <div class="setting"><div><b>Delete audio after the summary</b><span>Only the text summary is kept.</span></div><button class="switch" role="switch" aria-checked="true" disabled aria-label="Delete audio after the summary"></button></div>
           <div class="setting"><div><b>Use calendar to fill in events</b><span>Reads event titles and times only.</span></div><button class="switch" role="switch" aria-checked="true" data-act="toggle" aria-label="Use calendar to fill in events"></button></div>

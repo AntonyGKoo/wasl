@@ -1,5 +1,7 @@
 // Captures phone-size screenshots of every step of the clickable mockup (public/mockup/index.html)
-// into docs/mockup-screens, for slides and the user-testing handout.
+// into docs/mockup-screens, for slides and the user-testing handout, plus 00-all-steps.png,
+// one picture of them all. The mockup opens light; for the dark look run it with
+// WASL_MOCKUP_THEME=dark (and WASL_MOCKUP_OUT=<folder> to keep the light set untouched).
 // The phone camera is fed tests/fixtures/sample-business-card.jpg (needs ffmpeg), so the
 // paper-card screenshots show a real scan.
 import { chromium } from "@playwright/test";
@@ -11,7 +13,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = path.join(root, "docs/mockup-screens");
+const theme = process.env.WASL_MOCKUP_THEME === "dark" ? "dark" : "light";
+const outDir = process.env.WASL_MOCKUP_OUT
+  ? path.resolve(process.env.WASL_MOCKUP_OUT)
+  : path.join(root, "docs/mockup-screens");
 const page = path.join(root, "public/mockup/index.html");
 
 const server = createServer(async (_req, res) => {
@@ -105,6 +110,16 @@ const shots = [
     },
   ],
   [
+    // the mic asks the other person first: the sheet once she has allowed it on her phone
+    "07a-ask-to-record",
+    "#step-5",
+    async (p) => {
+      await p.locator("#mic").dispatchEvent("pointerdown");
+      await p.getByText("Mariam allowed it on her phone").waitFor();
+      await sleep(300);
+    },
+  ],
+  [
     "07-remember-summary",
     "#step-5",
     async (p) => {
@@ -171,9 +186,11 @@ const context = await browser.newContext({
   hasTouch: true,
   permissions: ["camera"],
 });
+const problems = [];
 for (const [name, hash, act] of shots) {
   const p = await context.newPage();
-  await p.goto(base + hash);
+  p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
+  await p.goto(`${base}?theme=${theme}${hash}`);
   // hide the guide pill and its band: the screenshots show only the app
   await p.addStyleTag({
     content:
@@ -187,6 +204,53 @@ for (const [name, hash, act] of shots) {
   await p.close();
   console.log(`saved ${name}.png`);
 }
+// One picture of all the steps in order, seven to a row (the sheet that asks to record is
+// kept out, so the picture stays the fourteen steps the slides use).
+const order = [
+  "01-join",
+  "02-profile-level-up",
+  "03-build-card",
+  "04-wallet",
+  "05a-has-wasl",
+  "05-card-swap",
+  "05b-scan-paper-card",
+  "05c-scan-review",
+  "06-save-context-and-tag",
+  "07-remember-summary",
+  "08-swipe-debrief",
+  "09-browse-albums",
+  "10-recall-by-memory",
+  "11-recall-who-is-going",
+];
+const pictures = await Promise.all(
+  order.map(async (name) =>
+    (await readFile(path.join(outDir, `${name}.png`))).toString("base64"),
+  ),
+);
+const sheet = await browser.newPage({
+  viewport: { width: 1877, height: 1144 },
+  deviceScaleFactor: 1,
+});
+await sheet.setContent(
+  `<body style="margin:0;padding:8px;background:${theme === "dark" ? "#111418" : "#dfe5ea"};display:grid;grid-template-columns:repeat(7,1fr);gap:8px">${pictures
+    .map(
+      (data) =>
+        `<img src="data:image/png;base64,${data}" style="width:100%;display:block;border-radius:6px">`,
+    )
+    .join("")}</body>`,
+);
+await sheet.waitForFunction(() =>
+  [...document.images].every((img) => img.complete && img.naturalWidth > 0),
+);
+await sheet.screenshot({
+  path: path.join(outDir, "00-all-steps.png"),
+  fullPage: true,
+});
+console.log("saved 00-all-steps.png");
 await browser.close();
 server.close();
+if (problems.length) {
+  console.error(`page errors:\n${problems.join("\n")}`);
+  process.exitCode = 1;
+}
 await rm(tmp, { recursive: true, force: true });

@@ -54,27 +54,27 @@ const VW = 1008;
 const VH = 1792;
 const stageCss = `
   html { zoom: 2; }
-  body { background: radial-gradient(120% 70% at 50% 0%, #1d232b, #0d1014 70%); }
+  body { background: radial-gradient(120% 70% at 50% 0%, #ffffff, #dfe5ea 70%); }
   .guide, .mobile-bar { display: none !important; }
   .stage { display: block !important; height: auto !important; padding: 0 !important; }
   .device { position: absolute !important; left: 50%; top: 22px; margin-left: -154px; zoom: .75; height: 844px !important; max-height: none !important; }
   #wt-caption { position: fixed; left: 24px; right: 24px; top: 688px; height: 186px; box-sizing: border-box; padding: 18px 20px;
-    border-radius: 22px; background: rgba(22, 25, 30, .92); border: 1px solid #343b45; color: #f1f3f5;
+    border-radius: 22px; background: rgba(255, 255, 255, .95); border: 1px solid #d6dee4; color: #16242d;
     font-family: "DM Sans", system-ui, sans-serif; z-index: 100; transition: opacity .25s; }
   #wt-caption.out { opacity: 0; }
-  #wt-caption .wt-step { font-family: "DM Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8a949f; display: flex; gap: 8px; align-items: center; }
+  #wt-caption .wt-step { font-family: "DM Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #4a5b65; display: flex; gap: 8px; align-items: center; }
   #wt-caption .wt-step b { padding: 2px 7px; border-radius: 6px; font-weight: 500; }
   #wt-caption .wt-title { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; font-size: 25px; line-height: 1.15; margin-top: 8px; letter-spacing: -.3px; }
-  #wt-caption .wt-text { font-size: 16px; line-height: 1.4; color: #a7b0ba; margin-top: 6px; }
+  #wt-caption .wt-text { font-size: 16px; line-height: 1.4; color: #4a5b65; margin-top: 6px; }
   #wt-taps { position: fixed; inset: 0; zoom: .5; pointer-events: none; z-index: 200; }
   #wt-taps i { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
-    border: 4px solid rgba(255,255,255,.95); background: rgba(255,255,255,.28); animation: wt-tap 520ms ease-out forwards; }
+    border: 4px solid rgba(7,115,119,.9); background: rgba(7,115,119,.22); animation: wt-tap 520ms ease-out forwards; }
   @keyframes wt-tap { from { transform: scale(.45); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 `;
 const WOW = {
-  1: ["#5cc4b8", "rgba(92,196,184,.16)"],
-  2: ["#efa066", "rgba(239,160,102,.16)"],
-  3: ["#a08ee6", "rgba(160,142,230,.18)"],
+  1: ["#077377", "rgba(7,115,119,.12)"],
+  2: ["#a8531c", "rgba(168,83,28,.12)"],
+  3: ["#6650b4", "rgba(102,80,180,.13)"],
 };
 
 const browser = await chromium.launch({
@@ -359,7 +359,7 @@ await caption(
   "Step 5 · Remember",
   2,
   "Talk. Wasl keeps the notes.",
-  "Both people agree, then tap the mic. Wasl writes down what's said and keeps only the key points. No audio is kept.",
+  "Tap the mic and Wasl asks Mariam on her own phone. Once she allows it, Wasl writes down what's said and keeps only the key points. No audio is kept.",
   1600,
 );
 // The browser's speech-to-text needs a real microphone, so for the video a stand-in
@@ -394,9 +394,12 @@ await p.evaluate(() => {
   }
   window.SpeechRecognition = window.webkitSpeechRecognition = Heard;
 });
-await tap("#mic", 1300);
-await tap('[data-act="agree"]', 1000);
-await tap("#mic", 7600);
+// the mic opens "Record this chat?": Wasl asks Mariam on her phone, and Start recording wakes
+// up once she has allowed it
+await tap("#mic", 600);
+await p.getByText("Mariam allowed it on her phone").waitFor();
+await sleep(1500);
+await tap('[data-act="agree"]', 7600);
 await tap("#mic", 2600);
 
 await caption(
